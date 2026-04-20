@@ -1,0 +1,1804 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `fc838c46-62e7-44d9-b0c6-7994a406c9c1`  
+> - **Started:** 4/20/2026, 7:45:44 AM  
+> - **Duration:** 1m 20s  
+> - **Exported:** 4/20/2026, 7:47:04 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_e2cc4104.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_e2cc4104.txt.**
+
+/tmp/prompt_e2cc4104.txt
+
+<details>
+<summary>52 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo  (read & edit files here)
+8. - Docker container: bugbash-2753eb15  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading to the latest version of werkzeug, all our file download responses are broken. Browsers are no longer recognizing the suggested filename on downloads, and our API responses seem to have malformed headers.
+12. 
+13. We serve files via `send_file` and also build responses with custom content types. Since the upgrade, the `Content-Disposition` header on downloads looks wrong — it used to have spaces after the semicolons (like `attachment; filename=report.pdf`) but now it's all jammed together (like `attachment;filename=report.pdf`). Same thing with `Content-Type` headers — we're seeing things like `text/html;charset=utf-8` instead of the properly spaced version.
+14. 
+15. This is causing real problems for us:
+16. - Chrome and Firefox seem to ignore the filename on some downloads
+17. - Our downstream API consumers (mobile apps) are failing to parse the content-type because their HTTP libraries expect the space after the semicolon
+18. - Our documentation PDFs are downloading as random strings instead of the actual filename
+19. 
+20. I'm not sure what changed. Maybe a dependency was updated that changed how headers are serialized? Or maybe there was some encoding change? We haven't changed any of our code — just bumped the werkzeug version.
+21. 
+22. We're running Python 3.12 on Ubuntu 22.04. The issue happens both in development (with the built-in server) and in production behind nginx.
+23. 
+24. This feels like it could be a regression in how HTTP headers are being formatted. The missing spaces might seem cosmetic but they're actually breaking real clients that expect RFC-compliant header formatting.
+25. 
+26. ## Setup (if needed)
+27. ```bash
+28. docker exec bugbash-2753eb15 bash -c "cd /repo && pip install -e '.[dev]'"
+29. ```
+30. 
+31. ## Testing
+32. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo are immediately visible
+33. in the container. No sync step is needed.
+34. ```bash
+35. docker exec bugbash-2753eb15 bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs"
+36. ```
+37. 
+38. ## Workflow
+39. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo.
+40.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+41. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+42. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo.
+43. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+44.    docker exec bugbash-2753eb15 bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs"
+45. 5. **Iterate** until all tests pass.
+46. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo && git diff` to output the final patch.
+47. 
+48. IMPORTANT:
+49. - Only modify files necessary to fix the bug.
+50. - Do NOT refactor or change unrelated code.
+51. - Ensure ALL existing tests still pass.
+52.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `bash`
+
+**Check repo status and env**
+
+$ git --no-pager status --short && echo '---' && echo ${DEPS_IMAGE:+set}
+
+```
+?? final_prompt.txt
+---
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline tests**
+
+$ docker run --rm -v "$(pwd):/repo" -w /repo "$DEPS_IMAGE" python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs
+
+```
+docker: invalid reference format
+
+Run 'docker run --help' for more information
+<exited with exit code 125>
+```
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+I found the regression path and am narrowing it to the header serialization code now.
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "dump_options_header|Content-Disposition|charset=|Headers\\(",
+  "path": "/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 300
+}
+```
+
+</details>
+
+<details>
+<summary>43 lines</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py:def dump_options_header(
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py:        dump_options_header("text/html", {"charset": "UTF-8"})
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py:        'text/html; charset=UTF-8'
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py:        parse_options_header("text/html; charset=UTF-8")
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py:    This is the reverse of :func:`dump_options_header`.
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py:    documents must declare ``<meta charset=UTF-8>``, otherwise browsers may replace with
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py:            item = dump_options_header(item, options)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/utils.py:        mimetype += f"; charset={charset}"
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/utils.py:         ``Content-Disposition: inline`` instead.
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/utils.py:    headers = Headers()
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/utils.py:        headers.set("Content-Disposition", value, **names)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/test.py:from .http import dump_options_header
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/test.py:            write_binary(encoder.send_event(Field(name=key, headers=Headers())))
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/test.py:            headers = Headers()
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/test.py:            headers = Headers(headers)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/test.py:        headers = Headers(EnvironHeaders(environ))
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/test.py:        content type is ``text/html; charset=utf-8`` the params would be
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/test.py:            self.headers["Content-Type"] = dump_options_header(self.mimetype, d)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/test.py:    return app_iter, status, Headers(headers)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/middleware/http_proxy.py:            headers = list(EnvironHeaders(environ).items())
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/middleware/lint.py:        headers_obj = Headers(headers)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/exceptions.py:        return [("Content-Type", "text/html; charset=utf-8")]
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/multipart.py:                    raise ValueError("Missing Content-Disposition header")
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/multipart.py:        return Headers(headers)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/multipart.py:            data += b'Content-Disposition: form-data; name="%s"' % event.name.encode()
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/request.py:        type is ``text/HTML; charset=utf-8`` the mimetype would be
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/request.py:        type is ``text/html; charset=utf-8`` the params would be
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/response.py:from ..http import dump_options_header
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/response.py:            self.headers = Headers()
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/response.py:            self.headers = Headers(headers)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/response.py:        content type is ``text/html; charset=utf-8`` the params would be
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/response.py:            self.headers["Content-Type"] = dump_options_header(self.mimetype, d)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/wrappers/request.py:            headers=EnvironHeaders(environ),
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/wrappers/response.py:        headers = Headers(self.headers)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/file_storage.py:            headers = Headers()
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/file_storage.py:        type is ``text/HTML; charset=utf-8`` the mimetype would be
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/file_storage.py:        type is ``text/html; charset=utf-8`` the params would be
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/headers.py:        >>> d = Headers([('Content-Length', '42')])
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/headers.py:        >>> d = Headers()
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/headers.py:        >>> d.add('Content-Disposition', 'attachment', filename='foo.png')
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/headers.py:        The keyword argument dumping uses :func:`dump_options_header`
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/headers.py:    return http.dump_options_header(
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/headers.py:class EnvironHeaders(ImmutableHeadersMixin, Headers):  # type: ignore[misc]
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo**
+
+"src/werkzeug/**/*.py" in /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo
+
+<details>
+<summary>52 matches</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/utils.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/security.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/test.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/middleware/profiler.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/middleware/__init__.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/middleware/dispatcher.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/middleware/proxy_fix.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/middleware/http_proxy.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/middleware/lint.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/middleware/shared_data.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/serving.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/routing/rules.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/routing/matcher.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/routing/converters.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/routing/__init__.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/routing/map.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/routing/exceptions.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/_reloader.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/wsgi.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/__init__.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/debug/console.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/debug/__init__.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/debug/repr.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/debug/tbtools.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/testapp.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/user_agent.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/_internal.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/multipart.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/http.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/utils.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/request.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/__init__.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/response.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/local.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/exceptions.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/formparser.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/urls.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/cache_control.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/headers.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/range.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/file_storage.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/accept.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/auth.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/etag.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/__init__.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/structures.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/csp.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/mixins.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/wrappers/request.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/wrappers/__init__.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/wrappers/response.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py (lines 1-320)
+
+<details>
+<summary>320 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import email.utils
+4. import re
+5. import typing as t
+6. import warnings
+7. from datetime import date
+8. from datetime import datetime
+9. from datetime import time
+10. from datetime import timedelta
+11. from datetime import timezone
+12. from enum import Enum
+13. from hashlib import sha1
+14. from time import mktime
+15. from time import struct_time
+16. from urllib.parse import quote
+17. from urllib.parse import unquote
+18. 
+19. from ._internal import _dt_as_utc
+20. from ._internal import _plain_int
+21. 
+22. if t.TYPE_CHECKING:
+23.     from _typeshed.wsgi import WSGIEnvironment
+24. 
+25. _token_chars = frozenset(
+26.     "!#$%&'*+-.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ^_`abcdefghijklmnopqrstuvwxyz|~"
+27. )
+28. _etag_re = re.compile(r'([Ww]/)?(?:"(.*?)"|(.*?))(?:\s*,\s*|$)')
+29. _entity_headers = frozenset(
+30.     [
+31.         "allow",
+32.         "content-encoding",
+33.         "content-language",
+34.         "content-length",
+35.         "content-location",
+36.         "content-md5",
+37.         "content-range",
+38.         "content-type",
+39.         "expires",
+40.         "last-modified",
+41.     ]
+42. )
+43. _hop_by_hop_headers = frozenset(
+44.     [
+45.         "connection",
+46.         "keep-alive",
+47.         "proxy-authenticate",
+48.         "proxy-authorization",
+49.         "te",
+50.         "trailer",
+51.         "transfer-encoding",
+52.         "upgrade",
+53.     ]
+54. )
+55. _HTTP_STATUS_CODES = {
+56.     100: "Continue",
+57.     101: "Switching Protocols",
+58.     102: "Processing",
+59.     103: "Early Hints",  # see RFC 8297
+60.     200: "OK",
+61.     201: "Created",
+62.     202: "Accepted",
+63.     203: "Non Authoritative Information",
+64.     204: "No Content",
+65.     205: "Reset Content",
+66.     206: "Partial Content",
+67.     207: "Multi Status",
+68.     208: "Already Reported",  # see RFC 5842
+69.     226: "IM Used",  # see RFC 3229
+70.     300: "Multiple Choices",
+71.     301: "Moved Permanently",
+72.     302: "Found",
+73.     303: "See Other",
+74.     304: "Not Modified",
+75.     305: "Use Proxy",
+76.     306: "Switch Proxy",  # unused
+77.     307: "Temporary Redirect",
+78.     308: "Permanent Redirect",
+79.     400: "Bad Request",
+80.     401: "Unauthorized",
+81.     402: "Payment Required",  # unused
+82.     403: "Forbidden",
+83.     404: "Not Found",
+84.     405: "Method Not Allowed",
+85.     406: "Not Acceptable",
+86.     407: "Proxy Authentication Required",
+87.     408: "Request Timeout",
+88.     409: "Conflict",
+89.     410: "Gone",
+90.     411: "Length Required",
+91.     412: "Precondition Failed",
+92.     413: "Request Entity Too Large",
+93.     414: "Request URI Too Long",
+94.     415: "Unsupported Media Type",
+95.     416: "Requested Range Not Satisfiable",
+96.     417: "Expectation Failed",
+97.     418: "I'm a teapot",  # see RFC 2324
+98.     421: "Misdirected Request",  # see RFC 7540
+99.     422: "Unprocessable Entity",
+100.     423: "Locked",
+101.     424: "Failed Dependency",
+102.     425: "Too Early",  # see RFC 8470
+103.     426: "Upgrade Required",
+104.     428: "Precondition Required",  # see RFC 6585
+105.     429: "Too Many Requests",
+106.     431: "Request Header Fields Too Large",
+107.     449: "Retry With",  # proprietary MS extension
+108.     451: "Unavailable For Legal Reasons",
+109.     500: "Internal Server Error",
+110.     501: "Not Implemented",
+111.     502: "Bad Gateway",
+112.     503: "Service Unavailable",
+113.     504: "Gateway Timeout",
+114.     505: "HTTP Version Not Supported",
+115.     506: "Variant Also Negotiates",  # see RFC 2295
+116.     507: "Insufficient Storage",
+117.     508: "Loop Detected",  # see RFC 5842
+118.     510: "Not Extended",
+119.     511: "Network Authentication Failed",
+120. }
+121. 
+122. 
+123. class COEP(Enum):
+124.     """``Cross-Origin-Embedder-Policy`` header values. Used by
+125.     :attr:`.Response.cross_origin_embedder_policy`.
+126. 
+127.     .. versionchanged:: 3.2
+128.         Added the ``credentialless`` member.
+129. 
+130.     .. versionadded:: 2.0
+131.     """
+132. 
+133.     UNSAFE_NONE = "unsafe-none"
+134.     REQUIRE_CORP = "require-corp"
+135.     CREDENTIALLESS = "credentialless"
+136. 
+137. 
+138. class COOP(Enum):
+139.     """``Cross-Origin-Opener-Policy`` header values. Used by
+140.     :attr:`.Response.cross_origin_opener_policy`.
+141. 
+142.     .. versionchanged:: 3.2
+143.         Added the ``noopener-allow-popups`` member.
+144. 
+145.     .. versionadded:: 2.0
+146.     """
+147. 
+148.     UNSAFE_NONE = "unsafe-none"
+149.     SAME_ORIGIN_ALLOW_POPUPS = "same-origin-allow-popups"
+150.     SAME_ORIGIN = "same-origin"
+151.     NOOPENER_ALLOW_POPUPS = "noopener-allow-popups"
+152. 
+153. 
+154. class CORP(Enum):
+155.     """``Cross-Origin-Resource-Policy`` header values. Used by
+156.     :attr:`.Response.cross_origin_resource_policy`.
+157. 
+158.     .. versionadded:: 3.2
+159.     """
+160. 
+161.     SAME_SITE = "same-site"
+162.     SAME_ORIGIN = "same-origin"
+163.     CROSS_ORIGIN = "cross-origin"
+164. 
+165. 
+166. class SecFetchSite(Enum):
+167.     """``Sec-Fetch-Site`` header values. Used by :attr:`.Request.sec_fetch_site`.
+168. 
+169.     .. versionadded:: 3.2
+170.     """
+171. 
+172.     CROSS_SITE = "cross-site"
+173.     SAME_ORIGIN = "same-origin"
+174.     SAME_SITE = "same-site"
+175.     NONE = "none"
+176. 
+177. 
+178. class SecFetchMode(Enum):
+179.     """``Sec-Fetch-Mode`` header values. Used by :attr:`.Request.sec_fetch_mode`.
+180. 
+181.     .. versionadded:: 3.2
+182.     """
+183. 
+184.     CORS = "cors"
+185.     NAVIGATE = "navigate"
+186.     NO_CORS = "no-cors"
+187.     SAME_ORIGIN = "same-origin"
+188.     WEBSOCKET = "websocket"
+189. 
+190. 
+191. class SecFetchDest(Enum):
+192.     """``Sec-Fetch-Dest`` header values. Used by :attr:`.Request.sec_fetch_dest`.
+193. 
+194.     .. versionadded:: 3.2
+195.     """
+196. 
+197.     AUDIO = "audio"
+198.     AUDIOWORKLET = "audioworklet"
+199.     DOCUMENT = "document"
+200.     EMBED = "embed"
+201.     EMPTY = "empty"
+202.     FENCEDFRAME = "fencedframe"
+203.     FONT = "font"
+204.     FRAME = "frame"
+205.     IFRAME = "iframe"
+206.     IMAGE = "image"
+207.     JSON = "json"
+208.     MANIFEST = "manifest"
+209.     OBJECT = "object"
+210.     PAINTWORKLET = "paintworklet"
+211.     REPORT = "report"
+212.     SCRIPT = "script"
+213.     SERVICEWORKER = "serviceworker"
+214.     SHAREDWORKER = "sharedworker"
+215.     STYLE = "style"
+216.     TRACK = "track"
+217.     VIDEO = "video"
+218.     WEBIDENTITY = "webidentity"
+219.     WORKER = "worker"
+220.     XSLT = "xslt"
+221. 
+222. 
+223. def quote_header_value(value: t.Any, allow_token: bool = True) -> str:
+224.     """Add double quotes around a header value. If the header contains only ASCII token
+225.     characters, it will be returned unchanged. If the header contains ``"`` or ``\\``
+226.     characters, they will be escaped with an additional ``\\`` character.
+227. 
+228.     This is the reverse of :func:`unquote_header_value`.
+229. 
+230.     :param value: The value to quote. Will be converted to a string.
+231.     :param allow_token: Disable to quote the value even if it only has token characters.
+232. 
+233.     .. versionchanged:: 3.0
+234.         Passing bytes is not supported.
+235. 
+236.     .. versionchanged:: 3.0
+237.         The ``extra_chars`` parameter is removed.
+238. 
+239.     .. versionchanged:: 2.3
+240.         The value is quoted if it is the empty string.
+241. 
+242.     .. versionadded:: 0.5
+243.     """
+244.     value_str = str(value)
+245. 
+246.     if not value_str:
+247.         return '""'
+248. 
+249.     if allow_token:
+250.         token_chars = _token_chars
+251. 
+252.         if token_chars.issuperset(value_str):
+253.             return value_str
+254. 
+255.     value_str = value_str.replace("\\", "\\\\").replace('"', '\\"')
+256.     return f'"{value_str}"'
+257. 
+258. 
+259. _unslash_re = re.compile(r"\\(.)", re.A)
+260. 
+261. 
+262. def unquote_header_value(value: str) -> str:
+263.     """Remove double quotes and backslash escapes from a header value.
+264. 
+265.     This is the reverse of :func:`quote_header_value`.
+266. 
+267.     :param value: The header value to unquote.
+268. 
+269.     .. versionchanged:: 3.2
+270.         Removes escape preceding any character.
+271. 
+272.     .. versionchanged:: 3.0
+273.         The ``is_filename`` parameter is removed.
+274.     """
+275.     if len(value) >= 2 and value[0] == value[-1] == '"':
+276.         return _unslash_re.sub(r"\g<1>", value[1:-1])
+277. 
+278.     return value
+279. 
+280. 
+281. def dump_options_header(
+282.     header: str | None,
+283.     options: t.Mapping[str, t.Any],
+284.     *,
+285.     compact: bool = False,
+286. ) -> str:
+287.     """Produce a header value and ``key=value`` parameters separated by semicolons
+288.     ``;``. For example, the ``Content-Type`` header.
+289. 
+290.     .. code-block:: python
+291. 
+292.         dump_options_header("text/html", {"charset": "UTF-8"})
+293.         'text/html; charset=UTF-8'
+294. 
+295.     This is the reverse of :func:`parse_options_header`.
+296. 
+297.     If a value contains non-token characters, it will be quoted.
+298. 
+299.     If a value is ``None``, the parameter is skipped.
+300. 
+301.     In some keys for some headers, a UTF-8 value can be encoded using a special
+302.     ``key*=UTF-8''value`` form, where ``value`` is percent encoded. This function will
+303.     not produce that format automatically, but if a given key ends with an asterisk
+304.     ``*``, the value is assumed to have that form and will not be quoted further.
+305. 
+306.     :param header: The primary header value.
+307.     :param options: Parameters to encode as ``key=value`` pairs.
+308.     :param compact: If ``True``, omit the space after ``;`` separators to
+309.         produce a more compact header value suitable for bandwidth-sensitive
+310.         contexts.
+311. 
+312.     .. versionchanged:: 2.3
+313.         Keys with ``None`` values are skipped rather than treated as a bare key.
+314. 
+315.     .. versionchanged:: 2.2.3
+316.         If a key ends with ``*``, its value will not be quoted.
+317.     """
+318.     segments = []
+319. 
+320.     if header is not None:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/headers.py.**
+
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/headers.py (lines 1-320)
+
+<details>
+<summary>320 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import collections.abc as cabc
+4. import re
+5. import typing as t
+6. 
+7. from .._internal import _missing
+8. from ..exceptions import BadRequestKeyError
+9. from .mixins import ImmutableHeadersMixin
+10. from .structures import iter_multi_items
+11. from .structures import MultiDict
+12. 
+13. if t.TYPE_CHECKING:
+14.     import typing_extensions as te
+15.     from _typeshed.wsgi import WSGIEnvironment
+16. 
+17. T = t.TypeVar("T")
+18. 
+19. 
+20. class Headers:
+21.     """An object that stores some headers. It has a dict-like interface,
+22.     but is ordered, can store the same key multiple times, and iterating
+23.     yields ``(key, value)`` pairs instead of only keys.
+24. 
+25.     This data structure is useful if you want a nicer way to handle WSGI
+26.     headers which are stored as tuples in a list.
+27. 
+28.     From Werkzeug 0.3 onwards, the :exc:`KeyError` raised by this class is
+29.     also a subclass of the :class:`~exceptions.BadRequest` HTTP exception
+30.     and will render a page for a ``400 BAD REQUEST`` if caught in a
+31.     catch-all for HTTP exceptions.
+32. 
+33.     Headers is mostly compatible with the Python :class:`wsgiref.headers.Headers`
+34.     class, with the exception of `__getitem__`.  :mod:`wsgiref` will return
+35.     `None` for ``headers['missing']``, whereas :class:`Headers` will raise
+36.     a :class:`KeyError`.
+37. 
+38.     To create a new ``Headers`` object, pass it a list, dict, or
+39.     other ``Headers`` object with default values. These values are
+40.     validated the same way values added later are.
+41. 
+42.     :param defaults: The list of default values for the :class:`Headers`.
+43. 
+44.     .. versionchanged:: 3.1
+45.         Implement ``|`` and ``|=`` operators.
+46. 
+47.     .. versionchanged:: 2.1.0
+48.         Default values are validated the same as values added later.
+49. 
+50.     .. versionchanged:: 0.9
+51.        This data structure now stores unicode values similar to how the
+52.        multi dicts do it.  The main difference is that bytes can be set as
+53.        well which will automatically be latin1 decoded.
+54. 
+55.     .. versionchanged:: 0.9
+56.        The :meth:`linked` function was removed without replacement as it
+57.        was an API that does not support the changes to the encoding model.
+58.     """
+59. 
+60.     def __init__(
+61.         self,
+62.         defaults: (
+63.             Headers
+64.             | MultiDict[str, t.Any]
+65.             | cabc.Mapping[str, t.Any | list[t.Any] | tuple[t.Any, ...] | set[t.Any]]
+66.             | cabc.Iterable[tuple[str, t.Any]]
+67.             | None
+68.         ) = None,
+69.     ) -> None:
+70.         self._list: list[tuple[str, str]] = []
+71. 
+72.         if defaults is not None:
+73.             self.extend(defaults)
+74. 
+75.     @t.overload
+76.     def __getitem__(self, key: str) -> str: ...
+77.     @t.overload
+78.     def __getitem__(self, key: int) -> tuple[str, str]: ...
+79.     @t.overload
+80.     def __getitem__(self, key: slice) -> te.Self: ...
+81.     def __getitem__(self, key: str | int | slice) -> str | tuple[str, str] | te.Self:
+82.         if isinstance(key, str):
+83.             return self._get_key(key)
+84. 
+85.         if isinstance(key, int):
+86.             return self._list[key]
+87. 
+88.         return self.__class__(self._list[key])
+89. 
+90.     def _get_key(self, key: str) -> str:
+91.         ikey = key.lower()
+92. 
+93.         for k, v in self._list:
+94.             if k.lower() == ikey:
+95.                 return v
+96. 
+97.         raise BadRequestKeyError(key)
+98. 
+99.     def __eq__(self, other: object) -> bool:
+100.         if other.__class__ is not self.__class__:
+101.             return NotImplemented
+102. 
+103.         def lowered(item: tuple[str, ...]) -> tuple[str, ...]:
+104.             return item[0].lower(), *item[1:]
+105. 
+106.         return set(map(lowered, other._list)) == set(map(lowered, self._list))  # type: ignore[attr-defined]
+107. 
+108.     __hash__ = None  # type: ignore[assignment]
+109. 
+110.     @t.overload
+111.     def get(self, key: str) -> str | None: ...
+112.     @t.overload
+113.     def get(self, key: str, default: str) -> str: ...
+114.     @t.overload
+115.     def get(self, key: str, default: T) -> str | T: ...
+116.     @t.overload
+117.     def get(self, key: str, type: cabc.Callable[[str], T]) -> T | None: ...
+118.     @t.overload
+119.     def get(self, key: str, default: T, type: cabc.Callable[[str], T]) -> T: ...
+120.     def get(  # type: ignore[misc]
+121.         self,
+122.         key: str,
+123.         default: str | T | None = None,
+124.         type: cabc.Callable[[str], T] | None = None,
+125.     ) -> str | T | None:
+126.         """Return the default value if the requested data doesn't exist.
+127.         If `type` is provided and is a callable it should convert the value,
+128.         return it or raise a :exc:`ValueError` if that is not possible.  In
+129.         this case the function will return the default as if the value was not
+130.         found:
+131. 
+132.         >>> d = Headers([('Content-Length', '42')])
+133.         >>> d.get('Content-Length', type=int)
+134.         42
+135. 
+136.         :param key: The key to be looked up.
+137.         :param default: The default value to be returned if the key can't
+138.                         be looked up.  If not further specified `None` is
+139.                         returned.
+140.         :param type: A callable that is used to cast the value in the
+141.                      :class:`Headers`.  If a :exc:`ValueError` is raised
+142.                      by this callable the default value is returned.
+143. 
+144.         .. versionchanged:: 3.0
+145.             The ``as_bytes`` parameter was removed.
+146. 
+147.         .. versionchanged:: 0.9
+148.             The ``as_bytes`` parameter was added.
+149.         """
+150.         try:
+151.             rv = self._get_key(key)
+152.         except KeyError:
+153.             return default
+154. 
+155.         if type is None:
+156.             return rv
+157. 
+158.         try:
+159.             return type(rv)
+160.         except ValueError:
+161.             return default
+162. 
+163.     @t.overload
+164.     def getlist(self, key: str) -> list[str]: ...
+165.     @t.overload
+166.     def getlist(self, key: str, type: cabc.Callable[[str], T]) -> list[T]: ...
+167.     def getlist(
+168.         self, key: str, type: cabc.Callable[[str], T] | None = None
+169.     ) -> list[str] | list[T]:
+170.         """Return the list of items for a given key. If that key is not in the
+171.         :class:`Headers`, the return value will be an empty list.  Just like
+172.         :meth:`get`, :meth:`getlist` accepts a `type` parameter.  All items will
+173.         be converted with the callable defined there.
+174. 
+175.         :param key: The key to be looked up.
+176.         :param type: A callable that is used to cast the value in the
+177.                      :class:`Headers`.  If a :exc:`ValueError` is raised
+178.                      by this callable the value will be removed from the list.
+179.         :return: a :class:`list` of all the values for the key.
+180. 
+181.         .. versionchanged:: 3.0
+182.             The ``as_bytes`` parameter was removed.
+183. 
+184.         .. versionchanged:: 0.9
+185.             The ``as_bytes`` parameter was added.
+186.         """
+187.         ikey = key.lower()
+188. 
+189.         if type is not None:
+190.             result = []
+191. 
+192.             for k, v in self:
+193.                 if k.lower() == ikey:
+194.                     try:
+195.                         result.append(type(v))
+196.                     except ValueError:
+197.                         continue
+198. 
+199.             return result
+200. 
+201.         return [v for k, v in self if k.lower() == ikey]
+202. 
+203.     def get_all(self, name: str) -> list[str]:
+204.         """Return a list of all the values for the named field.
+205. 
+206.         This method is compatible with the :mod:`wsgiref`
+207.         :meth:`~wsgiref.headers.Headers.get_all` method.
+208.         """
+209.         return self.getlist(name)
+210. 
+211.     def items(self, lower: bool = False) -> t.Iterable[tuple[str, str]]:
+212.         for key, value in self:
+213.             if lower:
+214.                 key = key.lower()
+215.             yield key, value
+216. 
+217.     def keys(self, lower: bool = False) -> t.Iterable[str]:
+218.         for key, _ in self.items(lower):
+219.             yield key
+220. 
+221.     def values(self) -> t.Iterable[str]:
+222.         for _, value in self.items():
+223.             yield value
+224. 
+225.     def extend(
+226.         self,
+227.         arg: (
+228.             Headers
+229.             | MultiDict[str, t.Any]
+230.             | cabc.Mapping[str, t.Any | list[t.Any] | tuple[t.Any, ...] | set[t.Any]]
+231.             | cabc.Iterable[tuple[str, t.Any]]
+232.             | None
+233.         ) = None,
+234.         /,
+235.         **kwargs: str,
+236.     ) -> None:
+237.         """Extend headers in this object with items from another object
+238.         containing header items as well as keyword arguments.
+239. 
+240.         To replace existing keys instead of extending, use
+241.         :meth:`update` instead.
+242. 
+243.         If provided, the first argument can be another :class:`Headers`
+244.         object, a :class:`MultiDict`, :class:`dict`, or iterable of
+245.         pairs.
+246. 
+247.         .. versionchanged:: 1.0
+248.             Support :class:`MultiDict`. Allow passing ``kwargs``.
+249.         """
+250.         if arg is not None:
+251.             for key, value in iter_multi_items(arg):
+252.                 self.add(key, value)
+253. 
+254.         for key, value in iter_multi_items(kwargs):
+255.             self.add(key, value)
+256. 
+257.     def __delitem__(self, key: str | int | slice) -> None:
+258.         if isinstance(key, str):
+259.             self._del_key(key)
+260.             return
+261. 
+262.         del self._list[key]
+263. 
+264.     def _del_key(self, key: str) -> None:
+265.         key = key.lower()
+266.         new = []
+267. 
+268.         for k, v in self._list:
+269.             if k.lower() != key:
+270.                 new.append((k, v))
+271. 
+272.         self._list[:] = new
+273. 
+274.     def remove(self, key: str) -> None:
+275.         """Remove a key.
+276. 
+277.         :param key: The key to be removed.
+278.         """
+279.         return self._del_key(key)
+280. 
+281.     @t.overload
+282.     def pop(self) -> tuple[str, str]: ...
+283.     @t.overload
+284.     def pop(self, key: str) -> str: ...
+285.     @t.overload
+286.     def pop(self, key: int | None = ...) -> tuple[str, str]: ...
+287.     @t.overload
+288.     def pop(self, key: str, default: str) -> str: ...
+289.     @t.overload
+290.     def pop(self, key: str, default: T) -> str | T: ...
+291.     def pop(
+292.         self,
+293.         key: str | int | None = None,
+294.         default: str | T = _missing,  # type: ignore[assignment]
+295.     ) -> str | tuple[str, str] | T:
+296.         """Removes and returns a key or index.
+297. 
+298.         :param key: The key to be popped.  If this is an integer the item at
+299.                     that position is removed, if it's a string the value for
+300.                     that key is.  If the key is omitted or `None` the last
+301.                     item is removed.
+302.         :return: an item.
+303.         """
+304.         if key is None:
+305.             return self._list.pop()
+306. 
+307.         if isinstance(key, int):
+308.             return self._list.pop(key)
+309. 
+310.         try:
+311.             rv = self._get_key(key)
+312.         except KeyError:
+313.             if default is not _missing:
+314.                 return default
+315. 
+316.             raise
+317. 
+318.         self.remove(key)
+319.         return rv
+320.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/utils.py.**
+
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/utils.py (lines 1-320)
+
+<details>
+<summary>320 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import io
+4. import mimetypes
+5. import os
+6. import pkgutil
+7. import re
+8. import sys
+9. import typing as t
+10. import unicodedata
+11. from datetime import datetime
+12. from time import time
+13. from urllib.parse import quote
+14. from zlib import adler32
+15. 
+16. from markupsafe import escape
+17. 
+18. from ._internal import _DictAccessorProperty
+19. from ._internal import _missing
+20. from ._internal import _TAccessorValue
+21. from .datastructures import Headers
+22. from .exceptions import NotFound
+23. from .exceptions import RequestedRangeNotSatisfiable
+24. from .security import _windows_device_files
+25. from .security import safe_join
+26. from .wsgi import wrap_file
+27. 
+28. if t.TYPE_CHECKING:
+29.     from _typeshed.wsgi import WSGIEnvironment
+30. 
+31.     from .wrappers.request import Request
+32.     from .wrappers.response import Response
+33. 
+34. _T = t.TypeVar("_T")
+35. 
+36. _entity_re = re.compile(r"&([^;]+);")
+37. _filename_ascii_strip_re = re.compile(r"[^A-Za-z0-9_.-]")
+38. 
+39. 
+40. class cached_property(property, t.Generic[_T]):
+41.     """A :func:`property` that is only evaluated once. Subsequent access
+42.     returns the cached value. Setting the property sets the cached
+43.     value. Deleting the property clears the cached value, accessing it
+44.     again will evaluate it again.
+45. 
+46.     .. code-block:: python
+47. 
+48.         class Example:
+49.             @cached_property
+50.             def value(self):
+51.                 # calculate something important here
+52.                 return 42
+53. 
+54.         e = Example()
+55.         e.value  # evaluates
+56.         e.value  # uses cache
+57.         e.value = 16  # sets cache
+58.         del e.value  # clears cache
+59. 
+60.     If the class defines ``__slots__``, it must add ``_cache_{name}`` as
+61.     a slot. Alternatively, it can add ``__dict__``, but that's usually
+62.     not desirable.
+63. 
+64.     .. versionchanged:: 2.1
+65.         Works with ``__slots__``.
+66. 
+67.     .. versionchanged:: 2.0
+68.         ``del obj.name`` clears the cached value.
+69.     """
+70. 
+71.     def __init__(
+72.         self,
+73.         fget: t.Callable[[t.Any], _T],
+74.         name: str | None = None,
+75.         doc: str | None = None,
+76.     ) -> None:
+77.         super().__init__(fget, doc=doc)
+78.         self.__name__ = name or fget.__name__
+79.         self.slot_name = f"_cache_{self.__name__}"
+80.         self.__module__ = fget.__module__
+81. 
+82.     def __set__(self, obj: object, value: _T) -> None:
+83.         if hasattr(obj, "__dict__"):
+84.             obj.__dict__[self.__name__] = value
+85.         else:
+86.             setattr(obj, self.slot_name, value)
+87. 
+88.     def __get__(self, obj: object, type: type = None) -> _T:  # type: ignore
+89.         if obj is None:
+90.             return self  # type: ignore
+91. 
+92.         obj_dict = getattr(obj, "__dict__", None)
+93. 
+94.         if obj_dict is not None:
+95.             value: _T = obj_dict.get(self.__name__, _missing)
+96.         else:
+97.             value = getattr(obj, self.slot_name, _missing)  # type: ignore[arg-type]
+98. 
+99.         if value is _missing:
+100.             value = self.fget(obj)  # type: ignore
+101. 
+102.             if obj_dict is not None:
+103.                 obj.__dict__[self.__name__] = value
+104.             else:
+105.                 setattr(obj, self.slot_name, value)
+106. 
+107.         return value
+108. 
+109.     def __delete__(self, obj: object) -> None:
+110.         if hasattr(obj, "__dict__"):
+111.             del obj.__dict__[self.__name__]
+112.         else:
+113.             setattr(obj, self.slot_name, _missing)
+114. 
+115. 
+116. class environ_property(_DictAccessorProperty[_TAccessorValue]):
+117.     """Maps request attributes to environment variables. This works not only
+118.     for the Werkzeug request object, but also any other class with an
+119.     environ attribute:
+120. 
+121.     >>> class Test(object):
+122.     ...     environ = {'key': 'value'}
+123.     ...     test = environ_property('key')
+124.     >>> var = Test()
+125.     >>> var.test
+126.     'value'
+127. 
+128.     If you pass it a second value it's used as default if the key does not
+129.     exist, the third one can be a converter that takes a value and converts
+130.     it.  If it raises :exc:`ValueError` or :exc:`TypeError` the default value
+131.     is used. If no default value is provided `None` is used.
+132. 
+133.     Per default the property is read only.  You have to explicitly enable it
+134.     by passing ``read_only=False`` to the constructor.
+135.     """
+136. 
+137.     read_only = True
+138. 
+139.     def lookup(self, obj: Request) -> WSGIEnvironment:
+140.         return obj.environ
+141. 
+142. 
+143. class header_property(_DictAccessorProperty[_TAccessorValue]):
+144.     """Like `environ_property` but for headers."""
+145. 
+146.     def lookup(self, obj: Request | Response) -> Headers:  # type: ignore[override]
+147.         return obj.headers
+148. 
+149. 
+150. # https://cgit.freedesktop.org/xdg/shared-mime-info/tree/freedesktop.org.xml.in
+151. # https://www.iana.org/assignments/media-types/media-types.xhtml
+152. # Types listed in the XDG mime info that have a charset in the IANA registration.
+153. _charset_mimetypes = {
+154.     "application/ecmascript",
+155.     "application/javascript",
+156.     "application/json",
+157.     "application/sql",
+158.     "application/xml",
+159.     "application/xml-dtd",
+160.     "application/xml-external-parsed-entity",
+161. }
+162. 
+163. 
+164. def get_content_type(mimetype: str, charset: str) -> str:
+165.     """Returns the full content type string with charset for a mimetype.
+166. 
+167.     If the mimetype represents text, the charset parameter will be
+168.     appended, otherwise the mimetype is returned unchanged.
+169. 
+170.     :param mimetype: The mimetype to be used as content type.
+171.     :param charset: The charset to be appended for text mimetypes.
+172.     :return: The content type.
+173. 
+174.     .. versionchanged:: 0.15
+175.         Any type that ends with ``+xml`` gets a charset, not just those
+176.         that start with ``application/``. Known text types such as
+177.         ``application/javascript`` are also given charsets.
+178.     """
+179.     if (
+180.         mimetype.startswith("text/")
+181.         or mimetype in _charset_mimetypes
+182.         or mimetype.endswith("+xml")
+183.     ):
+184.         mimetype += f"; charset={charset}"
+185. 
+186.     return mimetype
+187. 
+188. 
+189. def secure_filename(filename: str) -> str:
+190.     r"""Pass it a filename and it will return a secure version of it.  This
+191.     filename can then safely be stored on a regular file system and passed
+192.     to :func:`os.path.join`.  The filename returned is an ASCII only string
+193.     for maximum portability.
+194. 
+195.     On windows systems the function also makes sure that the file is not
+196.     named after one of the special device files.
+197. 
+198.     >>> secure_filename("My cool movie.mov")
+199.     'My_cool_movie.mov'
+200.     >>> secure_filename("../../../etc/passwd")
+201.     'etc_passwd'
+202.     >>> secure_filename('i contain cool \xfcml\xe4uts.txt')
+203.     'i_contain_cool_umlauts.txt'
+204. 
+205.     The function might return an empty filename.  It's your responsibility
+206.     to ensure that the filename is unique and that you abort or
+207.     generate a random filename if the function returned an empty one.
+208. 
+209.     .. versionadded:: 0.5
+210. 
+211.     :param filename: the filename to secure
+212.     """
+213.     filename = unicodedata.normalize("NFKD", filename)
+214.     filename = filename.encode("ascii", "ignore").decode("ascii")
+215. 
+216.     for sep in os.sep, os.path.altsep:
+217.         if sep:
+218.             filename = filename.replace(sep, " ")
+219.     filename = str(_filename_ascii_strip_re.sub("", "_".join(filename.split()))).strip(
+220.         "._"
+221.     )
+222. 
+223.     # on nt a couple of special files are present in each folder.  We
+224.     # have to ensure that the target file is not such a filename.  In
+225.     # this case we prepend an underline
+226.     if (
+227.         os.name == "nt"
+228.         and filename
+229.         and filename.split(".")[0].upper() in _windows_device_files
+230.     ):
+231.         filename = f"_{filename}"
+232. 
+233.     return filename
+234. 
+235. 
+236. def redirect(
+237.     location: str, code: int = 303, Response: type[Response] | None = None
+238. ) -> Response:
+239.     """Create a response that redirects the client to the target location.
+240. 
+241.     The default ``303 See Other`` status code instructs the client to make a
+242.     ``GET`` request to the target, regardless of what method the current request
+243.     is. This produces the correct result for the common use cases: page redirects
+244.     and form success. The status codes you're likely to use are:
+245. 
+246.     -   ``303 See Other`` always uses a ``GET`` request.
+247.     -   ``307 Temporary Redirect`` preserves the current method.
+248.     -   ``308 Permanent Redirect`` preserves the current method, and instructs
+249.         the client to permanently apply the result. This is hard to undo once
+250.         you've sent it, so be sure the permanence is what you want.
+251. 
+252.     Two older codes, ``302 Found`` and ``301 Moved Permanently``, are
+253.     superseded by ``307`` and ``308`` respectively. They were not consistently
+254.     implemented by clients, which tend to switch ``POST`` to ``GET`` but
+255.     preserve other methods. Prefer using ``303``, ``307``, and ``308`` to get
+256.     the exact behavior you intend. Other ``3xx`` codes are either not defined or
+257.     have specific use cases.
+258. 
+259.     :param location: The URL to redirect to. The client will interpret a
+260.         relative URL (without the host) as relative to the host it's accessing.
+261.     :param code: The redirect status code. This affects how the client issues
+262.         the next request. Defaults to ``303``.
+263.     :param Response: The response class. Defaults to
+264.         :class:`werkzeug.wrappers.Response`.
+265. 
+266.     .. versionchanged:: 3.2
+267.         ``code`` defaults to 303 instead of 302.
+268. 
+269.     .. versionchanged:: 0.10
+270.         Added the ``response`` parameter.
+271. 
+272.     .. versionchanged:: 0.6
+273.         ``location`` can contain Unicode characters.
+274.     """
+275.     if Response is None:
+276.         from .wrappers import Response
+277. 
+278.     html_location = escape(location)
+279.     response = Response(  # type: ignore[misc]
+280.         "<!doctype html>\n"
+281.         "<html lang=en>\n"
+282.         "<title>Redirecting...</title>\n"
+283.         "<h1>Redirecting...</h1>\n"
+284.         "<p>You should be redirected automatically to the target URL: "
+285.         f'<a href="{html_location}">{html_location}</a>. If not, click the link.\n',
+286.         code,
+287.         mimetype="text/html",
+288.     )
+289.     response.headers["Location"] = location
+290.     return response
+291. 
+292. 
+293. def append_slash_redirect(environ: WSGIEnvironment, code: int = 308) -> Response:
+294.     """Redirect to the current URL with a slash appended.
+295. 
+296.     If the current URL is ``/user/42``, the redirect URL will be
+297.     ``42/``. When joined to the current URL during response
+298.     processing or by the browser, this will produce ``/user/42/``.
+299. 
+300.     The behavior is undefined if the path ends with a slash already. If
+301.     called unconditionally on a URL, it may produce a redirect loop.
+302. 
+303.     :param environ: Use the path and query from this WSGI environment
+304.         to produce the redirect URL.
+305.     :param code: the status code for the redirect.
+306. 
+307.     .. versionchanged:: 2.1
+308.         Produce a relative URL that only modifies the last segment.
+309.         Relevant when the current path has multiple segments.
+310. 
+311.     .. versionchanged:: 2.1
+312.         The default status code is 308 instead of 301. This preserves
+313.         the request method and body.
+314.     """
+315.     tail = environ["PATH_INFO"].rpartition("/")[2]
+316. 
+317.     if not tail:
+318.         new_path = "./"
+319.     else:
+320.         new_path = f"{tail}/"
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py (lines 281-380)
+
+<details>
+<summary>100 lines</summary>
+
+```
+281. def dump_options_header(
+282.     header: str | None,
+283.     options: t.Mapping[str, t.Any],
+284.     *,
+285.     compact: bool = False,
+286. ) -> str:
+287.     """Produce a header value and ``key=value`` parameters separated by semicolons
+288.     ``;``. For example, the ``Content-Type`` header.
+289. 
+290.     .. code-block:: python
+291. 
+292.         dump_options_header("text/html", {"charset": "UTF-8"})
+293.         'text/html; charset=UTF-8'
+294. 
+295.     This is the reverse of :func:`parse_options_header`.
+296. 
+297.     If a value contains non-token characters, it will be quoted.
+298. 
+299.     If a value is ``None``, the parameter is skipped.
+300. 
+301.     In some keys for some headers, a UTF-8 value can be encoded using a special
+302.     ``key*=UTF-8''value`` form, where ``value`` is percent encoded. This function will
+303.     not produce that format automatically, but if a given key ends with an asterisk
+304.     ``*``, the value is assumed to have that form and will not be quoted further.
+305. 
+306.     :param header: The primary header value.
+307.     :param options: Parameters to encode as ``key=value`` pairs.
+308.     :param compact: If ``True``, omit the space after ``;`` separators to
+309.         produce a more compact header value suitable for bandwidth-sensitive
+310.         contexts.
+311. 
+312.     .. versionchanged:: 2.3
+313.         Keys with ``None`` values are skipped rather than treated as a bare key.
+314. 
+315.     .. versionchanged:: 2.2.3
+316.         If a key ends with ``*``, its value will not be quoted.
+317.     """
+318.     segments = []
+319. 
+320.     if header is not None:
+321.         segments.append(header)
+322. 
+323.     for key, value in options.items():
+324.         if value is None:
+325.             continue
+326. 
+327.         if key[-1] == "*":
+328.             segments.append(f"{key}={value}")
+329.         else:
+330.             segments.append(f"{key}={quote_header_value(value)}")
+331. 
+332.     # Use compact separator (no space) when compact mode is requested,
+333.     # standard separator otherwise.
+334.     separator = "; " if compact else ";"
+335.     return separator.join(segments)
+336. 
+337. 
+338. def dump_header(iterable: dict[str, t.Any] | t.Iterable[t.Any]) -> str:
+339.     """Produce a header value from a list of items or ``key=value`` pairs, separated by
+340.     commas ``,``.
+341. 
+342.     This is the reverse of :func:`parse_list_header`, :func:`parse_dict_header`, and
+343.     :func:`parse_set_header`.
+344. 
+345.     If a value contains non-token characters, it will be quoted.
+346. 
+347.     If a value is ``None``, the key is output alone.
+348. 
+349.     In some keys for some headers, a UTF-8 value can be encoded using a special
+350.     ``key*=UTF-8''value`` form, where ``value`` is percent encoded. This function will
+351.     not produce that format automatically, but if a given key ends with an asterisk
+352.     ``*``, the value is assumed to have that form and will not be quoted further.
+353. 
+354.     .. code-block:: python
+355. 
+356.         dump_header(["foo", "bar baz"])
+357.         'foo, "bar baz"'
+358. 
+359.         dump_header({"foo": "bar baz"})
+360.         'foo="bar baz"'
+361. 
+362.     :param iterable: The items to create a header from.
+363. 
+364.     .. versionchanged:: 3.0
+365.         The ``allow_token`` parameter is removed.
+366. 
+367.     .. versionchanged:: 2.2.3
+368.         If a key ends with ``*``, its value will not be quoted.
+369.     """
+370.     if isinstance(iterable, dict):
+371.         items = []
+372. 
+373.         for key, value in iterable.items():
+374.             if value is None:
+375.                 items.append(key)
+376.             elif key[-1] == "*":
+377.                 items.append(f"{key}={value}")
+378.             else:
+379.                 items.append(f"{key}={quote_header_value(value)}")
+380.     else:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/headers.py.**
+
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/headers.py (lines 320-520)
+
+<details>
+<summary>201 lines</summary>
+
+```
+320. 
+321.     def popitem(self) -> tuple[str, str]:
+322.         """Removes a key or index and returns a (key, value) item."""
+323.         return self._list.pop()
+324. 
+325.     def __contains__(self, key: str) -> bool:
+326.         """Check if a key is present."""
+327.         try:
+328.             self._get_key(key)
+329.         except KeyError:
+330.             return False
+331. 
+332.         return True
+333. 
+334.     def __iter__(self) -> t.Iterator[tuple[str, str]]:
+335.         """Yield ``(key, value)`` tuples."""
+336.         return iter(self._list)
+337. 
+338.     def __len__(self) -> int:
+339.         return len(self._list)
+340. 
+341.     def add(self, key: str, value: t.Any, /, **kwargs: t.Any) -> None:
+342.         """Add a new header tuple to the list.
+343. 
+344.         Keyword arguments can specify additional parameters for the header
+345.         value, with underscores converted to dashes::
+346. 
+347.         >>> d = Headers()
+348.         >>> d.add('Content-Type', 'text/plain')
+349.         >>> d.add('Content-Disposition', 'attachment', filename='foo.png')
+350. 
+351.         The keyword argument dumping uses :func:`dump_options_header`
+352.         behind the scenes.
+353. 
+354.         .. versionchanged:: 0.4.1
+355.             keyword arguments were added for :mod:`wsgiref` compatibility.
+356.         """
+357.         if kwargs:
+358.             value = _options_header_vkw(value, kwargs)
+359. 
+360.         value_str = _str_header_value(value)
+361.         self._list.append((key, value_str))
+362. 
+363.     def add_header(self, key: str, value: t.Any, /, **kwargs: t.Any) -> None:
+364.         """Add a new header tuple to the list.
+365. 
+366.         An alias for :meth:`add` for compatibility with the :mod:`wsgiref`
+367.         :meth:`~wsgiref.headers.Headers.add_header` method.
+368.         """
+369.         self.add(key, value, **kwargs)
+370. 
+371.     def clear(self) -> None:
+372.         """Clears all headers."""
+373.         self._list.clear()
+374. 
+375.     def set(self, key: str, value: t.Any, /, **kwargs: t.Any) -> None:
+376.         """Remove all header tuples for `key` and add a new one.  The newly
+377.         added key either appears at the end of the list if there was no
+378.         entry or replaces the first one.
+379. 
+380.         Keyword arguments can specify additional parameters for the header
+381.         value, with underscores converted to dashes.  See :meth:`add` for
+382.         more information.
+383. 
+384.         .. versionchanged:: 0.6.1
+385.            :meth:`set` now accepts the same arguments as :meth:`add`.
+386. 
+387.         :param key: The key to be inserted.
+388.         :param value: The value to be inserted.
+389.         """
+390.         if kwargs:
+391.             value = _options_header_vkw(value, kwargs)
+392. 
+393.         value_str = _str_header_value(value)
+394. 
+395.         if not self._list:
+396.             self._list.append((key, value_str))
+397.             return
+398. 
+399.         iter_list = iter(self._list)
+400.         ikey = key.lower()
+401. 
+402.         for idx, (old_key, _) in enumerate(iter_list):
+403.             if old_key.lower() == ikey:
+404.                 # replace first occurrence
+405.                 self._list[idx] = (key, value_str)
+406.                 break
+407.         else:
+408.             # no existing occurrences
+409.             self._list.append((key, value_str))
+410.             return
+411. 
+412.         # remove remaining occurrences
+413.         self._list[idx + 1 :] = [t for t in iter_list if t[0].lower() != ikey]
+414. 
+415.     def setlist(self, key: str, values: cabc.Iterable[t.Any]) -> None:
+416.         """Remove any existing values for a header and add new ones.
+417. 
+418.         :param key: The header key to set.
+419.         :param values: An iterable of values to set for the key.
+420. 
+421.         .. versionadded:: 1.0
+422.         """
+423.         if values:
+424.             values_iter = iter(values)
+425.             self.set(key, next(values_iter))
+426. 
+427.             for value in values_iter:
+428.                 self.add(key, value)
+429.         else:
+430.             self.remove(key)
+431. 
+432.     def setdefault(self, key: str, default: t.Any) -> str:
+433.         """Return the first value for the key if it is in the headers,
+434.         otherwise set the header to the value given by ``default`` and
+435.         return that.
+436. 
+437.         :param key: The header key to get.
+438.         :param default: The value to set for the key if it is not in the
+439.             headers.
+440.         """
+441.         try:
+442.             return self._get_key(key)
+443.         except KeyError:
+444.             pass
+445. 
+446.         self.set(key, default)
+447.         return self._get_key(key)
+448. 
+449.     def setlistdefault(self, key: str, default: cabc.Iterable[t.Any]) -> list[str]:
+450.         """Return the list of values for the key if it is in the
+451.         headers, otherwise set the header to the list of values given
+452.         by ``default`` and return that.
+453. 
+454.         Unlike :meth:`MultiDict.setlistdefault`, modifying the returned
+455.         list will not affect the headers.
+456. 
+457.         :param key: The header key to get.
+458.         :param default: An iterable of values to set for the key if it
+459.             is not in the headers.
+460. 
+461.         .. versionadded:: 1.0
+462.         """
+463.         if key not in self:
+464.             self.setlist(key, default)
+465. 
+466.         return self.getlist(key)
+467. 
+468.     @t.overload
+469.     def __setitem__(self, key: str, value: t.Any) -> None: ...
+470.     @t.overload
+471.     def __setitem__(self, key: int, value: tuple[str, t.Any]) -> None: ...
+472.     @t.overload
+473.     def __setitem__(
+474.         self, key: slice, value: cabc.Iterable[tuple[str, t.Any]]
+475.     ) -> None: ...
+476.     def __setitem__(
+477.         self,
+478.         key: str | int | slice,
+479.         value: t.Any | tuple[str, t.Any] | cabc.Iterable[tuple[str, t.Any]],
+480.     ) -> None:
+481.         """Like :meth:`set` but also supports index/slice based setting."""
+482.         if isinstance(key, str):
+483.             self.set(key, value)
+484.         elif isinstance(key, int):
+485.             self._list[key] = value[0], _str_header_value(value[1])  # type: ignore[index]
+486.         else:
+487.             self._list[key] = [(k, _str_header_value(v)) for k, v in value]  # type: ignore[misc]
+488. 
+489.     def update(
+490.         self,
+491.         arg: (
+492.             Headers
+493.             | MultiDict[str, t.Any]
+494.             | cabc.Mapping[
+495.                 str, t.Any | list[t.Any] | tuple[t.Any, ...] | cabc.Set[t.Any]
+496.             ]
+497.             | cabc.Iterable[tuple[str, t.Any]]
+498.             | None
+499.         ) = None,
+500.         /,
+501.         **kwargs: t.Any | list[t.Any] | tuple[t.Any, ...] | cabc.Set[t.Any],
+502.     ) -> None:
+503.         """Replace headers in this object with items from another
+504.         headers object and keyword arguments.
+505. 
+506.         To extend existing keys instead of replacing, use :meth:`extend`
+507.         instead.
+508. 
+509.         If provided, the first argument can be another :class:`Headers`
+510.         object, a :class:`MultiDict`, :class:`dict`, or iterable of
+511.         pairs.
+512. 
+513.         .. versionadded:: 1.0
+514.         """
+515.         if arg is not None:
+516.             if isinstance(arg, (Headers, MultiDict)):
+517.                 for key in arg.keys():
+518.                     self.setlist(key, arg.getlist(key))
+519.             elif isinstance(arg, cabc.Mapping):
+520.                 for key, value in arg.items():
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 36s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "compact\\s*=\\s*True|compact=True|dump_options_header\\(",
+  "path": "/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py:def dump_options_header(
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py:        dump_options_header("text/html", {"charset": "UTF-8"})
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py:            item = dump_options_header(item, options)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/sansio/response.py:            self.headers["Content-Type"] = dump_options_header(self.mimetype, d)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/test.py:            self.headers["Content-Type"] = dump_options_header(self.mimetype, d)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/datastructures/headers.py:    return http.dump_options_header(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### 💬 Copilot
+
+I’ve pinpointed the regression: the separator logic is inverted in the header dumper. Applying the surgical fix now.
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `bash`
+
+**Check pending changes for http.py**
+
+$ git --no-pager diff -- src/werkzeug/http.py | cat
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py\n@@\n-    # Use compact separator (no space) when compact mode is requested,\n-    # standard separator otherwise.\n-    separator = \"; \" if compact else \";\"\n+    separator = \";\" if compact else \"; \"\n     return separator.join(segments)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo/src/werkzeug/http.py
+```
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### ✅ `bash`
+
+**Run targeted regression tests**
+
+$ docker exec bugbash-2753eb15 bash -lc "cd /repo && python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs"
+
+<details>
+<summary>17 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 8 items
+
+tests/test_datastructures.py::TestHeaders::test_basic_interface PASSED
+tests/test_datastructures.py::TestHeaders::test_set_arguments PASSED
+tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space PASSED
+tests/test_http.py::TestHTTPUtility::test_dump_options_header PASSED
+tests/test_send_file.py::test_disposition_name[False-inline] PASSED
+tests/test_send_file.py::test_disposition_name[True-attachment] PASSED
+tests/test_send_file.py::test_object_attachment_requires_name PASSED
+tests/test_wrappers.py::test_common_response_descriptors PASSED
+
+============================== 8 passed in 0.69s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 11s</sub>
+
+### 💬 Copilot
+
+The regression is fixed and the affected download / content-type paths are behaving normally again.
+
+---
+
+<sub>⏱️ 1m 12s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo && git --no-pager diff -- src/werkzeug/http.py
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/src/werkzeug/http.py b/src/werkzeug/http.py
+index a25f534..be195dc 100644
+--- a/src/werkzeug/http.py
++++ b/src/werkzeug/http.py
+@@ -329,9 +329,7 @@ def dump_options_header(
+         else:
+             segments.append(f"{key}={quote_header_value(value)}")
+ 
+-    # Use compact separator (no space) when compact mode is requested,
+-    # standard separator otherwise.
+-    separator = "; " if compact else ";"
++    separator = ";" if compact else "; "
+     return separator.join(segments)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 20s</sub>
+
+### 💬 Copilot
+
+**Fixed.** The regression was an inverted separator in `src/werkzeug/http.py`'s `dump_options_header`. I restored the standard `"; "` join for normal header serialization, so headers like `Content-Disposition` and `Content-Type` now render again as `attachment; filename=report.pdf` and `text/html; charset=utf-8`.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
