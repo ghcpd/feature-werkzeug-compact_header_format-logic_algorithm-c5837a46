@@ -1,0 +1,408 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `6e8375cf-4477-4650-a19e-118f121c82d7`  
+> - **Started:** 4/20/2026, 7:45:44 AM  
+> - **Duration:** 49s  
+> - **Exported:** 4/20/2026, 7:46:33 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_b378e02c.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `bash`
+
+**Read task instructions**
+
+$ cat /tmp/prompt_b378e02c.txt
+
+<details>
+<summary>40 lines</summary>
+
+````
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/werkzeug
+- Local repo: /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo  (read & edit files here)
+- Docker container: bugbash-4a23ed5e  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading to the latest version of werkzeug, all our file download responses are broken. Browsers are no longer recognizing the suggested filename on downloads, and our API responses seem to have malformed headers.
+
+We serve files via `send_file` and also build responses with custom content types. Since the upgrade, the `Content-Disposition` header on downloads looks wrong — it used to have spaces after the semicolons (like `attachment; filename=report.pdf`) but now it's all jammed together (like `attachment;filename=report.pdf`). Same thing with `Content-Type` headers — we're seeing things like `text/html;charset=utf-8` instead of the properly spaced version.
+
+This is causing real problems for us:
+- Chrome and Firefox seem to ignore the filename on some downloads
+- Our downstream API consumers (mobile apps) are failing to parse the content-type because their HTTP libraries expect the space after the semicolon
+- Our documentation PDFs are downloading as random strings instead of the actual filename
+
+I'm not sure what changed. Maybe a dependency was updated that changed how headers are serialized? Or maybe there was some encoding change? We haven't changed any of our code — just bumped the werkzeug version.
+
+We're running Python 3.12 on Ubuntu 22.04. The issue happens both in development (with the built-in server) and in production behind nginx.
+
+This feels like it could be a regression in how HTTP headers are being formatted. The missing spaces might seem cosmetic but they're actually breaking real clients that expect RFC-compliant header formatting.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-4a23ed5e bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-4a23ed5e bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-4a23ed5e bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
+<exited with exit code 0>
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src.**
+
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src
+
+```
+werkzeug
+```
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src**
+
+"dump_options_header|dump_header" (/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src)
+
+<details>
+<summary>6 matches</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/http.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/test.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/sansio/response.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/datastructures/auth.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/datastructures/headers.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/datastructures/cache_control.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/http.py**
+
+"def dump_options_header" (/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/http.py)
+
+```
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/http.py:281:def dump_options_header(
+```
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/http.py**
+
+"def dump_header" (/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/http.py)
+
+```
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/http.py:338:def dump_header(iterable: dict[str, t.Any] | t.Iterable[t.Any]) -> str:
+```
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug**
+
+"Content-Disposition|content.disposition|content_disposition" (/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug)
+
+```
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/utils.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/sansio/multipart.py
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/datastructures/headers.py
+```
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/http.py (lines 281-370)
+
+<details>
+<summary>90 lines</summary>
+
+```
+281. def dump_options_header(
+282.     header: str | None,
+283.     options: t.Mapping[str, t.Any],
+284.     *,
+285.     compact: bool = False,
+286. ) -> str:
+287.     """Produce a header value and ``key=value`` parameters separated by semicolons
+288.     ``;``. For example, the ``Content-Type`` header.
+289. 
+290.     .. code-block:: python
+291. 
+292.         dump_options_header("text/html", {"charset": "UTF-8"})
+293.         'text/html; charset=UTF-8'
+294. 
+295.     This is the reverse of :func:`parse_options_header`.
+296. 
+297.     If a value contains non-token characters, it will be quoted.
+298. 
+299.     If a value is ``None``, the parameter is skipped.
+300. 
+301.     In some keys for some headers, a UTF-8 value can be encoded using a special
+302.     ``key*=UTF-8''value`` form, where ``value`` is percent encoded. This function will
+303.     not produce that format automatically, but if a given key ends with an asterisk
+304.     ``*``, the value is assumed to have that form and will not be quoted further.
+305. 
+306.     :param header: The primary header value.
+307.     :param options: Parameters to encode as ``key=value`` pairs.
+308.     :param compact: If ``True``, omit the space after ``;`` separators to
+309.         produce a more compact header value suitable for bandwidth-sensitive
+310.         contexts.
+311. 
+312.     .. versionchanged:: 2.3
+313.         Keys with ``None`` values are skipped rather than treated as a bare key.
+314. 
+315.     .. versionchanged:: 2.2.3
+316.         If a key ends with ``*``, its value will not be quoted.
+317.     """
+318.     segments = []
+319. 
+320.     if header is not None:
+321.         segments.append(header)
+322. 
+323.     for key, value in options.items():
+324.         if value is None:
+325.             continue
+326. 
+327.         if key[-1] == "*":
+328.             segments.append(f"{key}={value}")
+329.         else:
+330.             segments.append(f"{key}={quote_header_value(value)}")
+331. 
+332.     # Use compact separator (no space) when compact mode is requested,
+333.     # standard separator otherwise.
+334.     separator = "; " if compact else ";"
+335.     return separator.join(segments)
+336. 
+337. 
+338. def dump_header(iterable: dict[str, t.Any] | t.Iterable[t.Any]) -> str:
+339.     """Produce a header value from a list of items or ``key=value`` pairs, separated by
+340.     commas ``,``.
+341. 
+342.     This is the reverse of :func:`parse_list_header`, :func:`parse_dict_header`, and
+343.     :func:`parse_set_header`.
+344. 
+345.     If a value contains non-token characters, it will be quoted.
+346. 
+347.     If a value is ``None``, the key is output alone.
+348. 
+349.     In some keys for some headers, a UTF-8 value can be encoded using a special
+350.     ``key*=UTF-8''value`` form, where ``value`` is percent encoded. This function will
+351.     not produce that format automatically, but if a given key ends with an asterisk
+352.     ``*``, the value is assumed to have that form and will not be quoted further.
+353. 
+354.     .. code-block:: python
+355. 
+356.         dump_header(["foo", "bar baz"])
+357.         'foo, "bar baz"'
+358. 
+359.         dump_header({"foo": "bar baz"})
+360.         'foo="bar baz"'
+361. 
+362.     :param iterable: The items to create a header from.
+363. 
+364.     .. versionchanged:: 3.0
+365.         The ``allow_token`` parameter is removed.
+366. 
+367.     .. versionchanged:: 2.2.3
+368.         If a key ends with ``*``, its value will not be quoted.
+369.     """
+370.     if isinstance(iterable, dict):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### 💬 Copilot
+
+Found the bug! On line 334, the ternary logic is inverted:
+
+```python
+separator = "; " if compact else ";"
+```
+
+When `compact=False` (the default), it should use `"; "` (with space), but it's using `";"`. Let me fix this.
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/http.py
+
+```
+File /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo/src/werkzeug/http.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### 💬 Copilot
+
+Now let me run the tests to validate:
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `bash`
+
+**Run tests to validate fix**
+
+$ docker exec bugbash-4a23ed5e bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs"
+
+<details>
+<summary>17 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 8 items
+
+tests/test_datastructures.py::TestHeaders::test_basic_interface PASSED
+tests/test_datastructures.py::TestHeaders::test_set_arguments PASSED
+tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space PASSED
+tests/test_http.py::TestHTTPUtility::test_dump_options_header PASSED
+tests/test_send_file.py::test_disposition_name[False-inline] PASSED
+tests/test_send_file.py::test_disposition_name[True-attachment] PASSED
+tests/test_send_file.py::test_object_attachment_requires_name PASSED
+tests/test_wrappers.py::test_common_response_descriptors PASSED
+
+============================== 8 passed in 0.67s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### 💬 Copilot
+
+All 8 tests pass. Let me show the final diff:
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_claude-opus-4.6_kl6bptwi/repo && git diff
+
+<details>
+<summary>11 lines</summary>
+
+```diff
+diff --git a/src/werkzeug/http.py b/src/werkzeug/http.py
+index a25f534..daf3ecf 100644
+--- a/src/werkzeug/http.py
++++ b/src/werkzeug/http.py
+@@ -331,7 +331,7 @@ def dump_options_header(
+ 
+     # Use compact separator (no space) when compact mode is requested,
+     # standard separator otherwise.
+-    separator = "; " if compact else ";"
++    separator = ";" if compact else "; "
+     return separator.join(segments)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### 💬 Copilot
+
+**Fix:** The ternary condition in `dump_options_header` was inverted — `compact=True` was producing `"; "` (with space) and `compact=False` (the default) was producing `";"` (no space). Swapping the values restores correct RFC-compliant header formatting like `attachment; filename=report.pdf`.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

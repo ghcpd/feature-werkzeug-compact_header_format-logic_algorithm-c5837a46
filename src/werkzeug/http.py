@@ -331,7 +331,7 @@ def dump_options_header(
 
     # Use compact separator (no space) when compact mode is requested,
     # standard separator otherwise.
-    separator = "; " if compact else ";"
+    separator = ";" if compact else "; "
     return separator.join(segments)
 
 
