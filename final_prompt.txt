@@ -1,0 +1,51 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/werkzeug
+- Local repo: /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo  (read & edit files here)
+- Docker container: bugbash-2753eb15  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading to the latest version of werkzeug, all our file download responses are broken. Browsers are no longer recognizing the suggested filename on downloads, and our API responses seem to have malformed headers.
+
+We serve files via `send_file` and also build responses with custom content types. Since the upgrade, the `Content-Disposition` header on downloads looks wrong — it used to have spaces after the semicolons (like `attachment; filename=report.pdf`) but now it's all jammed together (like `attachment;filename=report.pdf`). Same thing with `Content-Type` headers — we're seeing things like `text/html;charset=utf-8` instead of the properly spaced version.
+
+This is causing real problems for us:
+- Chrome and Firefox seem to ignore the filename on some downloads
+- Our downstream API consumers (mobile apps) are failing to parse the content-type because their HTTP libraries expect the space after the semicolon
+- Our documentation PDFs are downloading as random strings instead of the actual filename
+
+I'm not sure what changed. Maybe a dependency was updated that changed how headers are serialized? Or maybe there was some encoding change? We haven't changed any of our code — just bumped the werkzeug version.
+
+We're running Python 3.12 on Ubuntu 22.04. The issue happens both in development (with the built-in server) and in production behind nginx.
+
+This feels like it could be a regression in how HTTP headers are being formatted. The missing spaces might seem cosmetic but they're actually breaking real clients that expect RFC-compliant header formatting.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-2753eb15 bash -c "cd /repo && pip install -e '.[dev]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-2753eb15 bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-2753eb15 bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_goldeneye_bqo191xo/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
