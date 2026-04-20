@@ -329,9 +329,7 @@ def dump_options_header(
         else:
             segments.append(f"{key}={quote_header_value(value)}")
 
-    # Use compact separator (no space) when compact mode is requested,
-    # standard separator otherwise.
-    separator = "; " if compact else ";"
+    separator = ";" if compact else "; "
     return separator.join(segments)
 
 
