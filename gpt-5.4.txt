@@ -1,0 +1,732 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `f18da948-d530-44d1-b9d5-f9bee198aa72`  
+> - **Started:** 4/20/2026, 7:45:44 AM  
+> - **Duration:** 1m 6s  
+> - **Exported:** 4/20/2026, 7:46:50 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_4829ee6d.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief first, then I’ll inspect the relevant code and make the change end to end.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_4829ee6d.txt.**
+
+/tmp/prompt_4829ee6d.txt
+
+<details>
+<summary>52 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo  (read & edit files here)
+8. - Docker container: bugbash-c8b842ef  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading to the latest version of werkzeug, all our file download responses are broken. Browsers are no longer recognizing the suggested filename on downloads, and our API responses seem to have malformed headers.
+12. 
+13. We serve files via `send_file` and also build responses with custom content types. Since the upgrade, the `Content-Disposition` header on downloads looks wrong — it used to have spaces after the semicolons (like `attachment; filename=report.pdf`) but now it's all jammed together (like `attachment;filename=report.pdf`). Same thing with `Content-Type` headers — we're seeing things like `text/html;charset=utf-8` instead of the properly spaced version.
+14. 
+15. This is causing real problems for us:
+16. - Chrome and Firefox seem to ignore the filename on some downloads
+17. - Our downstream API consumers (mobile apps) are failing to parse the content-type because their HTTP libraries expect the space after the semicolon
+18. - Our documentation PDFs are downloading as random strings instead of the actual filename
+19. 
+20. I'm not sure what changed. Maybe a dependency was updated that changed how headers are serialized? Or maybe there was some encoding change? We haven't changed any of our code — just bumped the werkzeug version.
+21. 
+22. We're running Python 3.12 on Ubuntu 22.04. The issue happens both in development (with the built-in server) and in production behind nginx.
+23. 
+24. This feels like it could be a regression in how HTTP headers are being formatted. The missing spaces might seem cosmetic but they're actually breaking real clients that expect RFC-compliant header formatting.
+25. 
+26. ## Setup (if needed)
+27. ```bash
+28. docker exec bugbash-c8b842ef bash -c "cd /repo && pip install -e '.[dev]'"
+29. ```
+30. 
+31. ## Testing
+32. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo are immediately visible
+33. in the container. No sync step is needed.
+34. ```bash
+35. docker exec bugbash-c8b842ef bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs"
+36. ```
+37. 
+38. ## Workflow
+39. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo.
+40.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+41. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+42. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo.
+43. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+44.    docker exec bugbash-c8b842ef bash -c "cd /repo && python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs"
+45. 5. **Iterate** until all tests pass.
+46. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo && git diff` to output the final patch.
+47. 
+48. IMPORTANT:
+49. - Only modify files necessary to fix the bug.
+50. - Do NOT refactor or change unrelated code.
+51. - Ensure ALL existing tests still pass.
+52.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### 💬 Copilot
+
+I’ve got the brief. Next I’m checking the current behavior in-container and tracing the header serialization path in `src/` without relying on tests.
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline tests**
+
+$ docker exec bugbash-c8b842ef bash -lc 'cd /repo && python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs'
+
+<details>
+<summary>40 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 8 items
+
+tests/test_datastructures.py::TestHeaders::test_basic_interface FAILED
+
+=================================== FAILURES ===================================
+_______________________ TestHeaders.test_basic_interface _______________________
+
+self = <test_datastructures.TestHeaders object at 0x74139158bb20>
+
+    def test_basic_interface(self):
+        headers = self.storage_class()
+        headers.add("Content-Type", "text/plain")
+        headers.add("X-Foo", "bar")
+        assert "x-Foo" in headers
+        assert "Content-type" in headers
+    
+        with pytest.raises(ValueError):
+            headers.add("X-Example", "foo\r\n bar")
+    
+        headers["Content-Type"] = "foo/bar"
+        assert headers["Content-Type"] == "foo/bar"
+        assert len(headers.getlist("Content-Type")) == 1
+    
+        # list conversion
+        assert headers.to_wsgi_list() == [("Content-Type", "foo/bar"), ("X-Foo", "bar")]
+        assert str(headers) == "Content-Type: foo/bar\r\nX-Foo: bar\r\n\r\n"
+        assert str(self.storage_class()) == "\r\n"
+    
+        # extended add
+        headers.add("Content-Disposition", "attachment", filename="foo")
+>       assert headers["Content-Disposition"] == "attachment; filename=foo"
+E       AssertionError: assert 'attachment;filename=foo' == 'attachment; filename=foo'
+E         
+E         - attachment; filename=foo
+E         ?            -
+E         + attachment;filename=foo
+
+tests/test_datastructures.py:501: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_datastructures.py::TestHeaders::test_basic_interface - Asse...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.73s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "dump_options_header|Content-Disposition|Content-Type|charset|content_disposition|content_type|set_file|send_file",
+  "path": "/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (37.5 KB). Saved to: /tmp/copilot-tool-output-1776671166569-6866gk.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:281:def dump_options_header(
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:288:    ``;``. For example, the ``Content-Type`` header.
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:292:        dump_options_header("text/html", {"charset
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### 💬 Copilot
+
+The failure is exactly the formatting regression from the report. I’m narrowing it to the header dumper and the call sites that feed `Headers` and `send_file`.
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py (lines 260-360)
+
+<details>
+<summary>101 lines</summary>
+
+```
+260. 
+261. 
+262. def unquote_header_value(value: str) -> str:
+263.     """Remove double quotes and backslash escapes from a header value.
+264. 
+265.     This is the reverse of :func:`quote_header_value`.
+266. 
+267.     :param value: The header value to unquote.
+268. 
+269.     .. versionchanged:: 3.2
+270.         Removes escape preceding any character.
+271. 
+272.     .. versionchanged:: 3.0
+273.         The ``is_filename`` parameter is removed.
+274.     """
+275.     if len(value) >= 2 and value[0] == value[-1] == '"':
+276.         return _unslash_re.sub(r"\g<1>", value[1:-1])
+277. 
+278.     return value
+279. 
+280. 
+281. def dump_options_header(
+282.     header: str | None,
+283.     options: t.Mapping[str, t.Any],
+284.     *,
+285.     compact: bool = False,
+286. ) -> str:
+287.     """Produce a header value and ``key=value`` parameters separated by semicolons
+288.     ``;``. For example, the ``Content-Type`` header.
+289. 
+290.     .. code-block:: python
+291. 
+292.         dump_options_header("text/html", {"charset": "UTF-8"})
+293.         'text/html; charset=UTF-8'
+294. 
+295.     This is the reverse of :func:`parse_options_header`.
+296. 
+297.     If a value contains non-token characters, it will be quoted.
+298. 
+299.     If a value is ``None``, the parameter is skipped.
+300. 
+301.     In some keys for some headers, a UTF-8 value can be encoded using a special
+302.     ``key*=UTF-8''value`` form, where ``value`` is percent encoded. This function will
+303.     not produce that format automatically, but if a given key ends with an asterisk
+304.     ``*``, the value is assumed to have that form and will not be quoted further.
+305. 
+306.     :param header: The primary header value.
+307.     :param options: Parameters to encode as ``key=value`` pairs.
+308.     :param compact: If ``True``, omit the space after ``;`` separators to
+309.         produce a more compact header value suitable for bandwidth-sensitive
+310.         contexts.
+311. 
+312.     .. versionchanged:: 2.3
+313.         Keys with ``None`` values are skipped rather than treated as a bare key.
+314. 
+315.     .. versionchanged:: 2.2.3
+316.         If a key ends with ``*``, its value will not be quoted.
+317.     """
+318.     segments = []
+319. 
+320.     if header is not None:
+321.         segments.append(header)
+322. 
+323.     for key, value in options.items():
+324.         if value is None:
+325.             continue
+326. 
+327.         if key[-1] == "*":
+328.             segments.append(f"{key}={value}")
+329.         else:
+330.             segments.append(f"{key}={quote_header_value(value)}")
+331. 
+332.     # Use compact separator (no space) when compact mode is requested,
+333.     # standard separator otherwise.
+334.     separator = "; " if compact else ";"
+335.     return separator.join(segments)
+336. 
+337. 
+338. def dump_header(iterable: dict[str, t.Any] | t.Iterable[t.Any]) -> str:
+339.     """Produce a header value from a list of items or ``key=value`` pairs, separated by
+340.     commas ``,``.
+341. 
+342.     This is the reverse of :func:`parse_list_header`, :func:`parse_dict_header`, and
+343.     :func:`parse_set_header`.
+344. 
+345.     If a value contains non-token characters, it will be quoted.
+346. 
+347.     If a value is ``None``, the key is output alone.
+348. 
+349.     In some keys for some headers, a UTF-8 value can be encoded using a special
+350.     ``key*=UTF-8''value`` form, where ``value`` is percent encoded. This function will
+351.     not produce that format automatically, but if a given key ends with an asterisk
+352.     ``*``, the value is assumed to have that form and will not be quoted further.
+353. 
+354.     .. code-block:: python
+355. 
+356.         dump_header(["foo", "bar baz"])
+357.         'foo, "bar baz"'
+358. 
+359.         dump_header({"foo": "bar baz"})
+360.         'foo="bar baz"'
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "dump_options_header\\(",
+  "path": "/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 50
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:281:def dump_options_header(
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:292:        dump_options_header("text/html", {"charset": "UTF-8"})
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:764:            item = dump_options_header(item, options)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/test.py:492:            self.headers["Content-Type"] = dump_options_header(self.mimetype, d)
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/datastructures/headers.py:587:    return http.dump_options_header(
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/sansio/response.py:321:            self.headers["Content-Type"] = dump_options_header(self.mimetype, d)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "class Headers|def add\\(|set\\(|Content-Disposition|content_type|mimetype_params",
+  "path": "/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+Output too large to read at once (28.8 KB). Saved to: /tmp/copilot-tool-output-1776671175935-2d8ry6.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:25:_token_chars = frozenset(
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:29:_entity_headers = frozenset(
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:43:_hop_by_hop_headers = frozenset(
+/tmp/bugbash_feature-werkzeug-compact_heade
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### 💬 Copilot
+
+I found the root cause: the new `compact` branch in `dump_options_header` is reversed, so standard headers now emit the compact form by default. I’m checking whether any explicit `compact=True` call sites need to keep the no-space variant.
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "compact\\s*=\\s*True|dump_options_header\\([^\\n]*compact|dump_options_header\\([\\s\\S]{0,120}compact",
+  "path": "/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "multiline": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:281:def dump_options_header(
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:282:    header: str | None,
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:283:    options: t.Mapping[str, t.Any],
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:284:    *,
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py:285:    compact: bool = False,
+```
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/datastructures/headers.py.**
+
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/datastructures/headers.py (lines 560-620)
+
+<details>
+<summary>61 lines</summary>
+
+```
+560. 
+561.     def to_wsgi_list(self) -> list[tuple[str, str]]:
+562.         """Convert the headers into a list suitable for WSGI.
+563. 
+564.         :return: list
+565.         """
+566.         return list(self)
+567. 
+568.     def copy(self) -> te.Self:
+569.         return self.__class__(self._list)
+570. 
+571.     def __copy__(self) -> te.Self:
+572.         return self.copy()
+573. 
+574.     def __str__(self) -> str:
+575.         """Returns formatted headers suitable for HTTP transmission."""
+576.         strs = []
+577.         for key, value in self.to_wsgi_list():
+578.             strs.append(f"{key}: {value}")
+579.         strs.append("\r\n")
+580.         return "\r\n".join(strs)
+581. 
+582.     def __repr__(self) -> str:
+583.         return f"{type(self).__name__}({list(self)!r})"
+584. 
+585. 
+586. def _options_header_vkw(value: str, kw: dict[str, t.Any]) -> str:
+587.     return http.dump_options_header(
+588.         value, {k.replace("_", "-"): v for k, v in kw.items()}
+589.     )
+590. 
+591. 
+592. _newline_re = re.compile(r"[\r\n]")
+593. 
+594. 
+595. def _str_header_value(value: t.Any) -> str:
+596.     if not isinstance(value, str):
+597.         value = str(value)
+598. 
+599.     if _newline_re.search(value) is not None:
+600.         raise ValueError("Header values must not contain newline characters.")
+601. 
+602.     return value  # type: ignore[no-any-return]
+603. 
+604. 
+605. class EnvironHeaders(ImmutableHeadersMixin, Headers):  # type: ignore[misc]
+606.     """Read only version of the headers from a WSGI environment.  This
+607.     provides the same interface as `Headers` and is constructed from
+608.     a WSGI environment.
+609.     From Werkzeug 0.3 onwards, the `KeyError` raised by this class is also a
+610.     subclass of the :exc:`~exceptions.BadRequest` HTTP exception and will
+611.     render a page for a ``400 BAD REQUEST`` if caught in a catch-all for
+612.     HTTP exceptions.
+613.     """
+614. 
+615.     def __init__(self, environ: WSGIEnvironment) -> None:
+616.         super().__init__()
+617.         self.environ = environ
+618. 
+619.     def __eq__(self, other: object) -> bool:
+620.         if not isinstance(other, EnvironHeaders):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/sansio/response.py.**
+
+/tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/sansio/response.py (lines 290-340)
+
+<details>
+<summary>51 lines</summary>
+
+```
+290.             mt == "application/json"
+291.             or mt.startswith("application/")
+292.             and mt.endswith("+json")
+293.         )
+294. 
+295.     # Common Descriptors
+296. 
+297.     @property
+298.     def mimetype(self) -> str | None:
+299.         """The mimetype (content type without charset etc.)"""
+300.         ct = self.headers.get("content-type")
+301. 
+302.         if ct:
+303.             return ct.split(";")[0].strip()
+304.         else:
+305.             return None
+306. 
+307.     @mimetype.setter
+308.     def mimetype(self, value: str) -> None:
+309.         self.headers["Content-Type"] = get_content_type(value, "utf-8")
+310. 
+311.     @property
+312.     def mimetype_params(self) -> dict[str, str]:
+313.         """The mimetype parameters as dict. For example if the
+314.         content type is ``text/html; charset=utf-8`` the params would be
+315.         ``{'charset': 'utf-8'}``.
+316. 
+317.         .. versionadded:: 0.5
+318.         """
+319. 
+320.         def on_update(d: CallbackDict[str, str]) -> None:
+321.             self.headers["Content-Type"] = dump_options_header(self.mimetype, d)
+322. 
+323.         d = parse_options_header(self.headers.get("content-type", ""))[1]
+324.         return CallbackDict(d, on_update)
+325. 
+326.     location = header_property[str](
+327.         "Location",
+328.         doc="""The Location response-header field is used to redirect
+329.         the recipient to a location other than the Request-URI for
+330.         completion of the request or identification of a new
+331.         resource.""",
+332.     )
+333.     age = header_property(
+334.         "Age",
+335.         None,
+336.         parse_age,
+337.         dump_age,  # type: ignore
+338.         doc="""The Age response-header field conveys the sender's
+339.         estimate of the amount of time since the response (or its
+340.         revalidation) was generated at the origin server.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py\n@@\n-    # Use compact separator (no space) when compact mode is requested,\n-    # standard separator otherwise.\n-    separator = \"; \" if compact else \";\"\n+    separator = \";\" if compact else \"; \"\n     return separator.join(segments)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo/src/werkzeug/http.py
+```
+
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### 💬 Copilot
+
+The fix is a one-line correction in the header serializer. I’m running the required containerized test set now, then I’ll capture the final diff.
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `bash`
+
+**Run targeted tests after fix**
+
+$ docker exec bugbash-c8b842ef bash -lc 'cd /repo && python3 -m pytest tests/test_datastructures.py::TestHeaders::test_basic_interface tests/test_datastructures.py::TestHeaders::test_set_arguments tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space tests/test_http.py::TestHTTPUtility::test_dump_options_header tests/test_send_file.py::test_disposition_name[False-inline] tests/test_send_file.py::test_disposition_name[True-attachment] tests/test_send_file.py::test_object_attachment_requires_name tests/test_wrappers.py::test_common_response_descriptors -xvs'
+
+<details>
+<summary>17 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 8 items
+
+tests/test_datastructures.py::TestHeaders::test_basic_interface PASSED
+tests/test_datastructures.py::TestHeaders::test_set_arguments PASSED
+tests/test_http.py::TestHTTPUtility::test_accept_parameter_with_space PASSED
+tests/test_http.py::TestHTTPUtility::test_dump_options_header PASSED
+tests/test_send_file.py::test_disposition_name[False-inline] PASSED
+tests/test_send_file.py::test_disposition_name[True-attachment] PASSED
+tests/test_send_file.py::test_object_attachment_requires_name PASSED
+tests/test_wrappers.py::test_common_response_descriptors PASSED
+
+============================== 8 passed in 0.12s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### 💬 Copilot
+
+The regression is fixed and the required test slice is green. I’m grabbing the final patch now.
+
+---
+
+<sub>⏱️ 1m 1s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-werkzeug-compact_header_format-logic_algorithm-c5837a46_gpt-5.4_esh44wm9/repo && git --no-pager diff
+
+<details>
+<summary>13 lines</summary>
+
+```diff
+diff --git a/src/werkzeug/http.py b/src/werkzeug/http.py
+index a25f534..be195dc 100644
+--- a/src/werkzeug/http.py
++++ b/src/werkzeug/http.py
+@@ -329,9 +329,7 @@ def dump_options_header(
+         else:
+             segments.append(f"{key}={quote_header_value(value)}")
+ 
+-    # Use compact separator (no space) when compact mode is requested,
+-    # standard separator otherwise.
+-    separator = "; " if compact else ";"
++    separator = ";" if compact else "; "
+     return separator.join(segments)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 6s</sub>
+
+### 💬 Copilot
+
+Fixed the header formatting regression in `src/werkzeug/http.py` by correcting the `dump_options_header` separator logic. The new `compact` option had been inverted, so normal headers were emitted as `attachment;filename=foo` and `text/html;charset=utf-8` instead of the standard spaced form.
+
+**Change:** `separator = ";" if compact else "; "`  
+That restores the expected default output for `Content-Disposition`, `Content-Type`, and other option-style headers while preserving compact formatting only when explicitly requested. The required containerized test set now passes.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
